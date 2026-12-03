@@ -105,29 +105,54 @@ docs/
 
 ---
 
-## 5. Pindah ke PostgreSQL
+## 5. Deploy ke Vercel (online, bisa dibuka dari HP)
 
-Schema sudah kompatibel dengan PostgreSQL. Untuk beralih:
+Aplikasi memakai **dua database**:
 
-1. Ubah `prisma/schema.prisma`:
-   ```prisma
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
-   ```
-2. Ubah `.env`:
-   ```env
-   DATABASE_URL="postgresql://user:password@localhost:5432/warungku"
-   ```
-3. Jalankan ulang:
-   ```bash
-   npx prisma migrate dev --name init
-   npm run db:seed
-   ```
+| Lingkungan | Database | Kegunaan |
+|------------|----------|----------|
+| Laptop (`npm run dev`) | SQLite `prisma/dev.db` | Demo offline, tanpa internet |
+| Vercel (online) | PostgreSQL Neon | Bisa dibuka dari HP |
 
-> SQLite dipakai saat development agar tidak perlu instalasi server database dan
-> dijamin jalan saat demo di laptop mana pun.
+File schema untuk produksi terpisah: `prisma/schema.postgres.prisma`
+(isinya sama, hanya `provider = "postgresql"`).
+
+### 5.1 Siapkan database Neon
+
+1. Daftar di [neon.tech](https://neon.tech) dengan akun GitHub.
+2. Create project → region **Singapore** → aktifkan hanya **Postgres database**.
+3. Buka **Connect** → matikan **Connection pooling** → copy connection string.
+4. Hapus parameter `&channel_binding=require` bila ada.
+
+### 5.2 Isi data awal ke Neon (dari laptop)
+
+```powershell
+$env:DATABASE_URL="postgresql://user:pass@host/db?sslmode=require"
+npx prisma db push --schema prisma/schema.postgres.prisma
+npx prisma generate --schema prisma/schema.postgres.prisma
+npx tsx prisma/seed.ts
+npx prisma generate   # kembalikan client ke SQLite untuk lokal
+```
+
+### 5.3 Deploy
+
+1. Push repo ke GitHub.
+2. Di Vercel: **Add New → Project → Import** repo.
+3. Isi **Environment Variables**:
+   | Name | Value |
+   |------|-------|
+   | `DATABASE_URL` | connection string Neon |
+   | `AUTH_SECRET` | string acak panjang |
+4. Deploy. `vercel.json` sudah mengatur build memakai schema PostgreSQL.
+
+### 5.4 Setelah deploy
+
+- Buka URL `https://<project>.vercel.app` dari HP.
+- Login dengan akun demo yang sama.
+- Setiap `git push` → Vercel build & deploy otomatis.
+
+> Catatan: Neon free tier menidurkan database setelah beberapa menit tidak aktif.
+> Request pertama bisa terasa 1–2 detik lebih lambat. Itu normal.
 
 ---
 
