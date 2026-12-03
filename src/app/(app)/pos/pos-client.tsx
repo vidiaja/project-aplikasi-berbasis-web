@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Banknote,
@@ -34,6 +34,11 @@ export function PosClient({ products }: { products: Product[] }) {
   const [paid, setPaid] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const cartRef = useRef<HTMLElement | null>(null);
+
+  function scrollToCart() {
+    cartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -135,7 +140,7 @@ export function PosClient({ products }: { products: Product[] }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-24 xl:pb-0">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Kasir</h1>
         <p className="text-sm text-zinc-500">
@@ -225,7 +230,11 @@ export function PosClient({ products }: { products: Product[] }) {
           )}
         </div>
 
-        <aside className="card flex max-h-[calc(100vh-3rem)] flex-col overflow-hidden xl:sticky xl:top-6">
+        <aside
+          ref={cartRef}
+          id="keranjang"
+          className="card flex max-h-[calc(100vh-3rem)] scroll-mt-20 flex-col overflow-hidden xl:sticky xl:top-6"
+        >
           <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5">
             <div className="flex items-center gap-2">
               <ShoppingCart className="h-4.5 w-4.5 text-emerald-600" />
@@ -403,6 +412,27 @@ export function PosClient({ products }: { products: Product[] }) {
           </div>
         </aside>
       </div>
+
+      {cart.length > 0 ? (
+        <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur xl:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-zinc-500">
+                {itemCount} item di keranjang
+              </p>
+              <p className="text-base font-bold text-emerald-700">{rupiah(total)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={scrollToCart}
+              className="btn btn-primary shrink-0 py-2.5"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              Lihat keranjang
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

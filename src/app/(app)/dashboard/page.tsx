@@ -129,9 +129,12 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="card p-5">
+          <div
+            key={stat.label}
+            className="card w-[78%] max-w-[280px] shrink-0 snap-start p-5 sm:w-auto sm:max-w-none"
+          >
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                 {stat.label}
